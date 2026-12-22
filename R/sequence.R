@@ -10,12 +10,23 @@
 
 #' OEIS Sequence Class
 #'
-#' @param oeis_id Character string (e.g., "A000045")
-#'
-#' @return An object of class "Sequence"
-#'
 #' Fetches an OEIS entry over the internet. Its b-file (`bfile`) is
 #' downloaded the first time it is used.
+#'
+#' @param oeis_id Character string (e.g., "A000045")
+#'
+#' @return An object of class "Sequence", with these fields:
+#'
+#' - `id`, `m_id`, `n_id`: A-number, and the old M and N numbers or `NULL`.
+#' - `name`, `author`, `keyword`, `offset`, `revision`.
+#' - `data`: terms of the entry, as a `gmp::bigz` vector; `data_raw`, the
+#'   same as text.
+#' - `comment`, `reference`, `references`, `formula`, `example`, `maple`,
+#'   `mathematica`, `program`, `xref`: text, with one item per line.
+#' - `link`: links in Markdown.
+#' - `time`, `created`: dates of the last change and of creation, or `NULL`.
+#' - `bfile`: the [BFile()] of the sequence.
+#' - `json`: the record as the OEIS returns it.
 #'
 #' @examplesIf oeis_available()
 #' fib <- Sequence("A000045")

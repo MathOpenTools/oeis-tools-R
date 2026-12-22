@@ -61,12 +61,16 @@ data <- get_bfile_data(primes_bfile)
 length(data)
 ```
 
+If the b-file cannot be read, there is a warning, the object holds no data, and
+its field `error` says why. `oeis_available()` tells beforehand whether the
+OEIS answers.
+
 ## Visualization
 
 `plot_data()` builds a `ggplot2` line or scatter plot from a `BFile`.
 
 ```{r plot-example, eval = FALSE}
-# Plot the first 100 terms of the Fibonacci sequence from its b-file
+# Plot the first 100 primes from their b-file
 plot_data(primes_bfile, n = 100, color = "darkgreen")
 ```
 

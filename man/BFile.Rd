@@ -7,10 +7,7 @@
 BFile(oeis_id)
 }
 \arguments{
-\item{oeis_id}{Character string (e.g., "A000045")
-
-Downloads the b-file (list of \verb{n a(n)} pairs) of an OEIS sequence. If the
-download or parsing fails, a warning is issued and the object holds no data.}
+\item{oeis_id}{Character string (e.g., "A000045")}
 }
 \value{
 An object of class "BFile". Its field \code{error} is \code{NULL} if the
@@ -19,7 +16,8 @@ data, of class \code{"oeis_download_error"} if the download failed or
 \code{"oeis_parse_error"} if the b-file is malformed or has no terms.
 }
 \description{
-OEIS B-file Class
+Downloads the b-file (list of \verb{n a(n)} pairs) of an OEIS sequence. If the
+download or parsing fails, a warning is issued and the object holds no data.
 }
 \examples{
 \dontshow{if (oeis_available()) withAutoprint(\{ # examplesIf}

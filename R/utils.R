@@ -1,9 +1,6 @@
 # SPDX-License-Identifier: MIT
 # Organization: MathOpenTools
 # Copyright (c) 2026 Enrique Pérez Herrero
-#' OEIS URL constant
-#' @rdname oeis_url
-#' @keywords internal
 OEIS_URL <- "https://oeis.org"
 
 .OEIS_USER_AGENT <- paste0(
@@ -128,8 +125,12 @@ oeis_bfile <- function(oeis_id) {
 
 #' Generate OEIS URL
 #'
+#' Builds the address of a sequence in the OEIS: its web page, or its data in
+#' another format.
+#'
 #' @param oeis_id Character string (e.g., "A000045")
-#' @param fmt Character string: "json", "text", "bfile", "graph", or NULL
+#' @param fmt Character string: "json", "text", "bfile", "graph", or NULL for
+#'   the web page
 #'
 #' @return Character string containing the URL
 #'

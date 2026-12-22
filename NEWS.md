@@ -8,6 +8,8 @@
 * The new field `error` of a `BFile` tells a failed download
   (`"oeis_download_error"`) from a malformed b-file (`"oeis_parse_error"`).
   A malformed b-file now gives a warning too, as documented.
+* The help of `Sequence()` lists its fields, and the README examples show the
+  current OEIS output.
 * The GitHub organization is now MathOpenTools (was oeistools): `URL`,
   `BugReports` and the README use the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).

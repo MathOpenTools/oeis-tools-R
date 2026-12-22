@@ -3,10 +3,10 @@
 # Copyright (c) 2026 Enrique Pérez Herrero
 #' OEIS B-file Class
 #'
-#' @param oeis_id Character string (e.g., "A000045")
-#'
 #' Downloads the b-file (list of `n a(n)` pairs) of an OEIS sequence. If the
 #' download or parsing fails, a warning is issued and the object holds no data.
+#'
+#' @param oeis_id Character string (e.g., "A000045")
 #'
 #' @return An object of class "BFile". Its field `error` is `NULL` if the
 #'   b-file was read. Otherwise it is a condition that says why there is no

@@ -14,8 +14,6 @@
 - Remove `lintr` from `Suggests` in DESCRIPTION. Nothing in `R/`, `tests/` or
   `vignettes/` uses it; only the lint workflow does, and that installs it
   separately (`extra-packages: any::lintr`).
-- Tidy the stray blank line between bullets in the 0.3.0 "Documentation"
-  section of `NEWS.md`.
 
 ### Port from OEIS.R (archived 2026-12-12)
 

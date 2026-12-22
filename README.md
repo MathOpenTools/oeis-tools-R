@@ -5,7 +5,7 @@
 [![R](https://img.shields.io/badge/R-%3E%3D%204.1.0-blue)](https://cran.r-project.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MathOpenTools/oeis-tools-R/blob/main/LICENSE.md)
 
-R interface to the [Online Encyclopedia of Integer Sequences (OEIS)](https://oeis.org). Fetches sequence metadata and b-files, parses them into S3 objects (`Sequence`, `BFile`), and plots terms with `ggplot2`. Terms are stored as `gmp::bigz` values, so precision is not lost for sequences whose terms exceed double-precision range.
+R interface to the [Online Encyclopedia of Integer Sequences (OEIS)](https://oeis.org). Searches the OEIS, fetches sequence metadata and b-files, parses them into S3 objects (`Sequence`, `BFile`), and plots terms with `ggplot2`. Terms are stored as `gmp::bigz` values, so precision is not lost for sequences whose terms exceed double-precision range.
 
 This is the R port of [oeis-tools](https://github.com/MathOpenTools/oeis-tools), the Python package by the same author. The public API (function and class names) matches the Python package where R's type system and idioms allow it.
 
@@ -37,7 +37,7 @@ fib$name
 # [1] "Fibonacci numbers: F(n) = F(n-1) + F(n-2) with F(0) = 0 and F(1) = 1."
 
 fib$keyword
-# [1] "core" "nonn" "nice" "easy" "look" "hear" "changed"
+# [1] "nonn"    "core"    "nice"    "easy"    "hear"    "changed"
 
 fib$author
 # [1] "N. J. A. Sloane"
@@ -46,7 +46,7 @@ fib$data
 # gmp bigz vector of the terms given in the OEIS entry
 ```
 
-`Sequence` also exposes `data_raw`, `offset`, `comment`, `reference`, `formula`, `example`, `maple`, `mathematica`, `program`, `xref`, `references`, `revision`, `m_id`, `n_id`, `time`, `created`, `link` (OEIS `link` field reformatted to Markdown), and `bfile` (an embedded `BFile`).
+`Sequence` also exposes `data_raw`, `offset`, `comment`, `reference`, `formula`, `example`, `maple`, `mathematica`, `program`, `xref`, `references`, `revision`, `m_id`, `n_id`, `time`, `created`, `link` (OEIS `link` field reformatted to Markdown), and `bfile` (an embedded `BFile`, downloaded the first time it is used).
 
 ### B-files
 
@@ -86,7 +86,7 @@ as.data.frame(core)  # columns id, name and data
 
 ```r
 get_xref_ids(fib)
-# [1] "A000032" "A000071" "A000108" ...
+# [1] "A001622" "A039834" "A001519" ...
 
 oeis_keyword_description("core")
 # [1] "A fundamental sequence."
@@ -123,6 +123,7 @@ cat(get_bibtex(fib))
 | `oeis_search(query, limit, sort)` | — | Search by text or terms; list of `Sequence` |
 | `BFile(oeis_id)` | — | Fetch and parse a b-file |
 | `create_bfile(oeis_id, data, offset, output_path)` | — | Write a b-file to disk |
+| `oeis_available(timeout)` | — | Check whether the OEIS can be reached |
 | `check_id(oeis_id)` | — | Validate an OEIS id (`^A\d{6}$`) |
 | `oeis_url(oeis_id, fmt)` | — | Build an OEIS URL (`json`, `text`, `bfile`, `graph`) |
 | `oeis_bfile(oeis_id)` | — | Build a b-file filename |

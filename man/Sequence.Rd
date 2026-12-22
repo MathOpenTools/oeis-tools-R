@@ -10,13 +10,23 @@ Sequence(oeis_id)
 \item{oeis_id}{Character string (e.g., "A000045")}
 }
 \value{
-An object of class "Sequence"
-
-Fetches an OEIS entry over the internet. Its b-file (\code{bfile}) is
-downloaded the first time it is used.
+An object of class "Sequence", with these fields:
+\itemize{
+\item \code{id}, \code{m_id}, \code{n_id}: A-number, and the old M and N numbers or \code{NULL}.
+\item \code{name}, \code{author}, \code{keyword}, \code{offset}, \code{revision}.
+\item \code{data}: terms of the entry, as a \code{gmp::bigz} vector; \code{data_raw}, the
+same as text.
+\item \code{comment}, \code{reference}, \code{references}, \code{formula}, \code{example}, \code{maple},
+\code{mathematica}, \code{program}, \code{xref}: text, with one item per line.
+\item \code{link}: links in Markdown.
+\item \code{time}, \code{created}: dates of the last change and of creation, or \code{NULL}.
+\item \code{bfile}: the \code{\link[=BFile]{BFile()}} of the sequence.
+\item \code{json}: the record as the OEIS returns it.
+}
 }
 \description{
-OEIS Sequence Class
+Fetches an OEIS entry over the internet. Its b-file (\code{bfile}) is
+downloaded the first time it is used.
 }
 \examples{
 \dontshow{if (oeis_available()) withAutoprint(\{ # examplesIf}

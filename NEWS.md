@@ -10,7 +10,7 @@
   A malformed b-file now gives a warning too, as documented.
 * The help of `Sequence()` lists its fields, and the README examples show the
   current OEIS output.
-* The GitHub organization is now MathOpenTools (was oeistools): `URL`,
+* The GitHub organization is now MathOpenTools: `URL`,
   `BugReports` and the README use the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).
 * The code keeps to 79 characters per line (`.lintr`), and every source

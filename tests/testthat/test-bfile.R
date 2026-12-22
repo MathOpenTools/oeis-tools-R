@@ -30,15 +30,46 @@ test_that("BFile data is NULL when the request fails", {
   bfile <- suppressWarnings(BFile("A000045"))
   expect_null(get_bfile_data(bfile))
   expect_null(get_bfile_indices(bfile))
+  expect_s3_class(bfile$error, "oeis_download_error")
+  expect_equal(conditionMessage(bfile$error), "network error")
 })
 
 test_that("BFile data is NULL for a malformed line", {
+  for (line in c("this-is-not-valid", "1 x", "x 1")) {
+    testthat::local_mocked_bindings(
+      .oeis_get_text = function(url, timeout = 10) {
+        paste0("# comment\n0 0\n", line, "\n")
+      }
+    )
+
+    expect_warning(bfile <- BFile("A000045"), "Failed to fetch or parse")
+    expect_null(get_bfile_data(bfile))
+    expect_null(get_bfile_indices(bfile))
+    expect_s3_class(bfile$error, "oeis_parse_error")
+    expect_equal(
+      conditionMessage(bfile$error),
+      paste0("b000045.txt, line 3: expected 'n a(n)', got '", line, "'")
+    )
+  }
+})
+
+test_that("BFile explains a b-file without terms", {
   testthat::local_mocked_bindings(
-    .oeis_get_text = function(url, timeout = 10) "0 0\nthis-is-not-valid\n"
+    .oeis_get_text = function(url, timeout = 10) "# only a comment\n"
   )
 
-  bfile <- BFile("A000045")
-  expect_null(get_bfile_data(bfile))
+  expect_warning(bfile <- BFile("A000045"), "b000045.txt has no terms")
+  expect_s3_class(bfile$error, "oeis_parse_error")
+})
+
+test_that("BFile has no error when the b-file is read", {
+  testthat::local_mocked_bindings(
+    .oeis_get_text = function(url, timeout = 10) "0 0\n1 1\n"
+  )
+
+  expect_no_warning(bfile <- BFile("A000045"))
+  expect_true(exists("error", envir = bfile, inherits = FALSE))
+  expect_null(bfile$error)
 })
 
 test_that("create_bfile requires an output_path", {

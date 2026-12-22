@@ -8,7 +8,10 @@
 #' Downloads the b-file (list of `n a(n)` pairs) of an OEIS sequence. If the
 #' download or parsing fails, a warning is issued and the object holds no data.
 #'
-#' @return An object of class "BFile"
+#' @return An object of class "BFile". Its field `error` is `NULL` if the
+#'   b-file was read. Otherwise it is a condition that says why there is no
+#'   data, of class `"oeis_download_error"` if the download failed or
+#'   `"oeis_parse_error"` if the b-file is malformed or has no terms.
 #'
 #' @examplesIf oeis_available()
 #' primes <- BFile("A000040")
@@ -22,7 +25,17 @@ BFile <- function(oeis_id) {
 
   filename <- oeis_bfile(oeis_id)
   url <- oeis_url(oeis_id, fmt = "bfile")
-  parsed <- fetch_bfile_data(url)
+  parsed <- tryCatch(
+    fetch_bfile_data(url),
+    oeis_download_error = identity,
+    oeis_parse_error = identity
+  )
+  error <- NULL
+  if (inherits(parsed, "error")) {
+    error <- parsed
+    parsed <- list(indices = NULL, data = NULL)
+    warning("Failed to fetch or parse b-file: ", conditionMessage(error))
+  }
 
   bfile <- new.env(parent = emptyenv())
   bfile$oeis_id <- oeis_id
@@ -30,6 +43,7 @@ BFile <- function(oeis_id) {
   bfile$url <- url
   bfile$indices <- parsed$indices
   bfile$data <- parsed$data
+  bfile$error <- error
   class(bfile) <- "BFile"
 
   bfile
@@ -299,42 +313,45 @@ plot_data.BFile <- function(bfile, n = NULL, plot_style = "line", p = NULL,
   invisible(NULL)
 }
 
+# Download and parse a b-file. Raises "oeis_download_error" or
+# "oeis_parse_error".
+#' @noRd
 fetch_bfile_data <- function(url) {
   text <- tryCatch(.oeis_get_text(url), error = function(e) {
-    warning("Failed to fetch or parse b-file: ", conditionMessage(e))
-    NULL
+    stop(errorCondition(conditionMessage(e), class = "oeis_download_error"))
   })
 
-  if (is.null(text)) {
-    return(list(indices = NULL, data = NULL))
-  }
-
   lines <- trimws(strsplit(text, "\n")[[1]])
-  lines <- lines[lines != "" & !startsWith(lines, "#")]
-
-  if (length(lines) == 0) {
-    return(list(indices = NULL, data = NULL))
+  numbers <- which(lines != "" & !startsWith(lines, "#"))
+  if (length(numbers) == 0) {
+    .stop_parse(url, " has no terms")
   }
 
-  tokens <- strsplit(lines, "\\s+")
-  if (any(vapply(tokens, length, integer(1)) < 2)) {
-    return(list(indices = NULL, data = NULL))
-  }
-
-  index_tokens <- vapply(tokens, `[[`, character(1), 1)
-  value_tokens <- vapply(tokens, `[[`, character(1), 2)
-
+  # A missing second column gives NA, as a value that is not an integer
+  tokens <- strsplit(lines[numbers], "\\s+")
+  index_tokens <- vapply(tokens, `[`, character(1), 1)
+  value_tokens <- vapply(tokens, `[`, character(1), 2)
   indices <- suppressWarnings(as.integer(index_tokens))
-  if (anyNA(indices)) {
-    return(list(indices = NULL, data = NULL))
-  }
-
   values <- suppressWarnings(gmp::as.bigz(value_tokens))
-  if (any(is.na(values))) {
-    return(list(indices = NULL, data = NULL))
+
+  bad <- which(is.na(indices) | is.na(values))
+  if (length(bad) > 0) {
+    number <- numbers[bad[1]]
+    .stop_parse(
+      url, ", line ", number, ": expected 'n a(n)', got '",
+      substr(lines[number], 1, 60), "'"
+    )
   }
 
   list(indices = indices, data = values)
+}
+
+#' @noRd
+.stop_parse <- function(url, ...) {
+  stop(errorCondition(
+    paste0(basename(url), ...),
+    class = "oeis_parse_error"
+  ))
 }
 
 #' @export

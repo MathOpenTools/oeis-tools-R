@@ -56,6 +56,7 @@ B-files contain more terms than the main entry (often thousands).
 primes <- BFile("A000040")
 get_bfile_data(primes)[1:10]
 get_bfile_indices(primes)[1:10]
+primes$error  # NULL, or why there is no data
 
 plot_data(primes, n = 1000, color = "royalblue")
 ```

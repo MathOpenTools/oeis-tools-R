@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Organization: MathOpenTools
 # Copyright (c) 2026 Enrique Pérez Herrero
-.fake_get_text_for <- function(json_text, bfile_text = "") {
+.fake_get_text_for <- function(json_text, bfile_text = "0 0\n") {
   function(url, timeout = 10) {
     if (grepl("fmt=json", url, fixed = TRUE)) json_text else bfile_text
   }
@@ -147,7 +147,7 @@ test_that("get_bfile_info reports unavailable when b-file data is missing", {
   ))
 
   seq <- Sequence("A000001")
-  info <- get_bfile_info(seq)
+  expect_warning(info <- get_bfile_info(seq), "has no terms")
 
   expect_false(info$available)
   expect_equal(info$length, 0)

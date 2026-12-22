@@ -13,7 +13,10 @@ Downloads the b-file (list of \verb{n a(n)} pairs) of an OEIS sequence. If the
 download or parsing fails, a warning is issued and the object holds no data.}
 }
 \value{
-An object of class "BFile"
+An object of class "BFile". Its field \code{error} is \code{NULL} if the
+b-file was read. Otherwise it is a condition that says why there is no
+data, of class \code{"oeis_download_error"} if the download failed or
+\code{"oeis_parse_error"} if the b-file is malformed or has no terms.
 }
 \description{
 OEIS B-file Class

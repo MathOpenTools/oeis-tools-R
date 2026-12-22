@@ -5,6 +5,9 @@
   turns them into a table.
 * `Sequence()` downloads the b-file the first time it is used, not when the
   object is created: one request less when only the metadata is needed.
+* The new field `error` of a `BFile` tells a failed download
+  (`"oeis_download_error"`) from a malformed b-file (`"oeis_parse_error"`).
+  A malformed b-file now gives a warning too, as documented.
 * The GitHub organization is now MathOpenTools (was oeistools): `URL`,
   `BugReports` and the README use the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).

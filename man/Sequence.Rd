@@ -12,7 +12,8 @@ Sequence(oeis_id)
 \value{
 An object of class "Sequence"
 
-Fetches an OEIS entry (and its b-file) over the internet.
+Fetches an OEIS entry over the internet. Its b-file (\code{bfile}) is
+downloaded the first time it is used.
 }
 \description{
 OEIS Sequence Class

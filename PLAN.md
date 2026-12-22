@@ -23,8 +23,7 @@
 It read the old internal format; port its features that `oeis.tools` still
 lacks, using the JSON API:
 
-- Search: `OEIS_search_url()` → an `oeis_search(query)` that returns ids and
-  names (`https://oeis.org/search?q=…&fmt=json`).
+- Search: done with `oeis_search()`, the same as in the Python package.
 - Size of the database: `OEIS_total_sequences()`.
 - `Sequence` fields not kept yet: extensions (`OEIS_extensions()`, JSON
   `ext`), former A-number (`OEIS_formerly()`) and status (`OEIS_status()`).

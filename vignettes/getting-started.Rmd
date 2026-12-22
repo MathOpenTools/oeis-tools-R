@@ -35,6 +35,19 @@ fib$id
 fib$name
 ```
 
+## Searching
+
+`oeis_search()` finds sequences by text, keyword, author or terms. Its results
+are complete `Sequence` objects, and `as.data.frame()` summarizes them:
+
+```{r search-example, eval = FALSE}
+# The Catalan numbers, from some of their terms
+catalan <- oeis_search(c(1, 2, 5, 14, 42))
+catalan[[1]]$name
+
+as.data.frame(oeis_search("keyword:core fibonacci", limit = 5))
+```
+
 ## Working with B-files
 
 B-files contain more terms of a sequence than the main OEIS entry, often thousands.

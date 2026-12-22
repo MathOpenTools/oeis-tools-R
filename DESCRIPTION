@@ -28,5 +28,5 @@ Suggests:
 URL: https://github.com/MathOpenTools/oeis-tools-R
 BugReports: https://github.com/MathOpenTools/oeis-tools-R/issues
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3

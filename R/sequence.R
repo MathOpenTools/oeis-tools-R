@@ -14,7 +14,8 @@
 #'
 #' @return An object of class "Sequence"
 #'
-#' Fetches an OEIS entry (and its b-file) over the internet.
+#' Fetches an OEIS entry over the internet. Its b-file (`bfile`) is
+#' downloaded the first time it is used.
 #'
 #' @examplesIf oeis_available()
 #' fib <- Sequence("A000045")
@@ -28,15 +29,22 @@ Sequence <- function(oeis_id) {
 
   url <- oeis_url(oeis_id, fmt = "json")
   text <- .oeis_get_text(url)
-  json_data <- jsonlite::fromJSON(text,
-    simplifyDataFrame = FALSE,
-    simplifyVector = TRUE
-  )
+  json_data <- .parse_oeis_json(text)
   if (length(json_data) == 0) {
     stop("No OEIS entry found for ", oeis_id, call. = FALSE)
   }
-  seq_data <- json_data[[1]]
+  .new_sequence(oeis_id, json_data[[1]])
+}
 
+# Parse the JSON of the OEIS search API: a list of records, or NULL.
+#' @noRd
+.parse_oeis_json <- function(text) {
+  jsonlite::fromJSON(text, simplifyDataFrame = FALSE, simplifyVector = TRUE)
+}
+
+# Build a Sequence from an OEIS JSON record, without a request.
+#' @noRd
+.new_sequence <- function(oeis_id, seq_data) {
   seq <- new.env(parent = emptyenv())
   seq$id <- oeis_id
   seq$json <- seq_data
@@ -75,7 +83,8 @@ Sequence <- function(oeis_id) {
 
   seq$link <- .format_links(seq_data$link)
 
-  seq$bfile <- BFile(oeis_id)
+  # A promise: the b-file is downloaded the first time it is used.
+  delayedAssign("bfile", BFile(oeis_id), assign.env = seq)
 
   class(seq) <- "Sequence"
   seq

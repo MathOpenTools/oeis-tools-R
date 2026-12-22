@@ -13,10 +13,11 @@ check_id(oeis_id)
 Logical TRUE if valid, FALSE otherwise
 }
 \description{
-Validates that the OEIS ID follows the format: A followed by exactly 6 digits
+Validates that the OEIS ID follows the format: A followed by exactly 6
+digits
 }
 \examples{
-check_id("A000045")  # TRUE
-check_id("invalid")  # FALSE
+check_id("A000045") # TRUE
+check_id("invalid") # FALSE
 
 }

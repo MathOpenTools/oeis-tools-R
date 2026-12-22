@@ -67,6 +67,20 @@ create_bfile("A999999", data = c(1, 1, 2, 3, 5, 8), offset = 0, output_path = te
 # [1] "/tmp/RtmpXXXX/b999999.txt"
 ```
 
+### Searching
+
+`oeis_search()` takes a text in the OEIS search syntax or a vector of terms,
+and returns up to 100 complete `Sequence` objects from a single request:
+
+```r
+catalan <- oeis_search(c(1, 2, 5, 14, 42))
+catalan[[1]]$id
+# [1] "A000108"
+
+core <- oeis_search("keyword:core fibonacci", limit = 5, sort = "number")
+as.data.frame(core)  # columns id, name and data
+```
+
 ### Cross-references and keywords
 
 ```r
@@ -105,6 +119,7 @@ cat(get_bibtex(fib))
 | Function | Applies to | Description |
 |---|---|---|
 | `Sequence(oeis_id)` | — | Fetch and parse an OEIS entry from the JSON API |
+| `oeis_search(query, limit, sort)` | — | Search by text or terms; list of `Sequence` |
 | `BFile(oeis_id)` | — | Fetch and parse a b-file |
 | `create_bfile(oeis_id, data, offset, output_path)` | — | Write a b-file to disk |
 | `check_id(oeis_id)` | — | Validate an OEIS id (`^A\d{6}$`) |

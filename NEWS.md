@@ -1,5 +1,10 @@
 # oeis.tools (development version)
 
+* New `oeis_search()` searches the OEIS by text or by terms and returns up to
+  100 complete `Sequence` objects from a single request; `as.data.frame()`
+  turns them into a table.
+* `Sequence()` downloads the b-file the first time it is used, not when the
+  object is created: one request less when only the metadata is needed.
 * The GitHub organization is now MathOpenTools (was oeistools): `URL`,
   `BugReports` and the README use the new name.
 * The README shows four badges (CRAN, R-CMD-check, R version, licence).

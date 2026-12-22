@@ -10,7 +10,8 @@ get_bfile_indices(bfile)
 \item{bfile}{A BFile object}
 }
 \value{
-Integer vector of the first-column indices, or NULL when parsing failed
+Integer vector of the first-column indices, or NULL when parsing
+failed
 }
 \description{
 Get B-file Indices

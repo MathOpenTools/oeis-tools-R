@@ -26,8 +26,10 @@ Writes sequence values in the standard b-file format ("n a(n)", one pair
 per line).
 }
 \examples{
-path <- create_bfile("A000045", c(0, 1, 1, 2, 3, 5, 8), offset = 0,
-                     output_path = tempdir())
+path <- create_bfile("A000045", c(0, 1, 1, 2, 3, 5, 8),
+  offset = 0,
+  output_path = tempdir()
+)
 readLines(path)
 unlink(path)
 

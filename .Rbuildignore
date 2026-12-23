@@ -16,6 +16,8 @@
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
 ^PLAN\.md$
+^PROYECTO\.md$
+^TODO\.md$
 ^CLAUDE\.md$
 ^pdf$
 ^LICENSES$

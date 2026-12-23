@@ -82,6 +82,29 @@ core <- oeis_search("keyword:core fibonacci", limit = 5, sort = "number")
 as.data.frame(core)  # columns id, name and data
 ```
 
+### Triangles
+
+`get_triangle()` arranges the terms of a b-file in rows;
+`get_triangle_diagonal()` and `get_triangle_cells()` give a diagonal or every
+cell with its coordinates. The triangles in `TRIANGLE_LAYOUTS` need only their
+OEIS id; for any other one, pass its `TriangleLayout()`:
+
+```r
+get_triangle("A001263")[["5"]]  # Narayana numbers
+# Big Integer ('bigz') object of length 5:
+# [1] 1  10 20 10 1
+
+pascal <- TriangleLayout(
+  offset = 0, row_length = function(n) n + 1, row_start = 0, column_start = 0
+)
+get_triangle("A007318", pascal)[["4"]]
+# Big Integer ('bigz') object of length 5:
+# [1] 1 4 6 4 1
+```
+
+The terms are downloaded once per session, until `clear_triangle_cache()` is
+called.
+
 ### Cross-references and keywords
 
 ```r
@@ -122,6 +145,10 @@ cat(get_bibtex(fib))
 | `Sequence(oeis_id)` | — | Fetch and parse an OEIS entry from the JSON API |
 | `oeis_search(query, limit, sort)` | — | Search by text or terms; list of `Sequence` |
 | `BFile(oeis_id)` | — | Fetch and parse a b-file |
+| `get_triangle`, `get_triangle_diagonal`, `get_triangle_cells` | — | Read a b-file as a triangle, by row, diagonal or cell |
+| `TriangleLayout(offset, row_length, row_start, column_start)` | — | Describe a triangle; `TRIANGLE_LAYOUTS` and `get_triangle_layout(oeis_id)` give the registered ones |
+| `get_triangle_terms(oeis_id)`, `clear_triangle_cache()` | — | Terms kept for the triangles, and how to forget them |
+| `make_triangle`, `make_lookup_diagonal` | — | Arrange your own terms in rows, or select a diagonal |
 | `create_bfile(oeis_id, data, offset, output_path)` | — | Write a b-file to disk |
 | `oeis_available(timeout)` | — | Check whether the OEIS can be reached |
 | `check_id(oeis_id)` | — | Validate an OEIS id (`^A\d{6}$`) |

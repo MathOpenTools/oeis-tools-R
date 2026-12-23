@@ -3,6 +3,11 @@
 * New `oeis_search()` searches the OEIS by text or by terms and returns up to
   100 complete `Sequence` objects from a single request; `as.data.frame()`
   turns them into a table.
+* New `get_triangle()`, `get_triangle_diagonal()` and `get_triangle_cells()`
+  read a b-file as a triangle, by row, diagonal or cell, as in the Python
+  package. Sixteen triangles are registered (`TRIANGLE_LAYOUTS`); any other
+  one can be described with `TriangleLayout()`. The terms are downloaded once
+  per session, until `clear_triangle_cache()` is called.
 * `Sequence()` downloads the b-file the first time it is used, not when the
   object is created: one request less when only the metadata is needed.
 * The new field `error` of a `BFile` tells a failed download

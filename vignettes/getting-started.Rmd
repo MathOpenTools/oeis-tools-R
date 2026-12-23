@@ -65,6 +65,26 @@ If the b-file cannot be read, there is a warning, the object holds no data, and
 its field `error` says why. `oeis_available()` tells beforehand whether the
 OEIS answers.
 
+## Reading triangles
+
+Many sequences are triangles read by rows. `get_triangle()` arranges the terms
+of their b-file in rows, named by row number:
+
+```{r triangle-example, eval = FALSE}
+# Narayana numbers, one of the registered triangles
+get_triangle("A001263")[["5"]]
+
+# Any other triangle needs its layout
+pascal <- TriangleLayout(
+  offset = 0, row_length = function(n) n + 1,
+  row_start = 0, column_start = 0
+)
+get_triangle("A007318", pascal)[["4"]]
+```
+
+`get_triangle_diagonal()` selects a diagonal, and `get_triangle_cells()` gives
+every cell with its coordinates.
+
 ## Visualization
 
 `plot_data()` builds a `ggplot2` line or scatter plot from a `BFile`.

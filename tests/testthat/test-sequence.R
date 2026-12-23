@@ -339,6 +339,15 @@ test_that("get_bibtex includes authors, creation date, title, and url", {
   )
 })
 
+test_that("get_bibtex keeps the names with a comma in braces", {
+  payload <- .build_seq_json(list(author = "_A. One_ and _B. Two, Jr._"))
+  testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
+
+  bibtex <- get_bibtex(Sequence("A000001"))
+
+  expect_match(bibtex, "{A. One and {B. Two, Jr.}}", fixed = TRUE)
+})
+
 test_that("get_bibtex works without authors or a creation date", {
   payload <- .build_seq_json(list(id = "M0001 N0001"))
   testthat::local_mocked_bindings(.oeis_get_text = .fake_get_text_for(payload))
@@ -378,6 +387,64 @@ test_that(".parse_authors handles list input and rejects non-standard input", {
   expect_equal(.parse_authors(c("_Alice_", "_Bob_")), c("Alice", "Bob"))
   expect_equal(.parse_authors(NULL), character(0))
   expect_equal(.parse_authors(42), character(0))
+})
+
+test_that(".parse_authors stops at the dates and the credits", {
+  expect_equal(
+    .parse_authors("_N. J. A. Sloane_ and _Mira Bernstein_, Apr 28 1994"),
+    c("N. J. A. Sloane", "Mira Bernstein")
+  )
+  expect_equal(
+    .parse_authors("Simon Plouffe and _N. J. A. Sloane_"),
+    c("Simon Plouffe", "N. J. A. Sloane")
+  )
+  expect_equal(
+    .parse_authors("_Enoch Haga_ and _G. L. Honaker, Jr._, Apr 09 2000"),
+    c("Enoch Haga", "G. L. Honaker, Jr.")
+  )
+  expect_equal(
+    .parse_authors(paste0(
+      "_N. J. A. Sloane_, Apr 14 2010, based on a ",
+      "communication from _Don Knuth_"
+    )),
+    "N. J. A. Sloane"
+  )
+  expect_equal(
+    .parse_authors(paste0(
+      "_N. J. A. Sloane_ and _Mira Bernstein_, following a ",
+      "suggestion from _Marc LeBrun_"
+    )),
+    c("N. J. A. Sloane", "Mira Bernstein")
+  )
+  expect_equal(
+    .parse_authors(paste0(
+      "_Emeric Deutsch_, Feb 16 2011 (based on communication ",
+      "from _Vladeta Jovovic_)"
+    )),
+    "Emeric Deutsch"
+  )
+  expect_equal(
+    .parse_authors(paste0(
+      "_Artur Jasinski_ with assistance from Bob Hanlon, Oct ",
+      "14 2008"
+    )),
+    "Artur Jasinski"
+  )
+  expect_equal(
+    .parse_authors(paste0(
+      "_N. J. A. Sloane_. Entry revised by _Eric W. ",
+      "Weisstein_, Jun 12 2012"
+    )),
+    "N. J. A. Sloane"
+  )
+  expect_equal(
+    .parse_authors("Originally submitted by _Clark Kimberling_, Aug 27 2008"),
+    "Clark Kimberling"
+  )
+  expect_equal(
+    .parse_authors("_Pierre CAMI_, Apr 28, 2012"),
+    "Pierre CAMI"
+  )
 })
 
 test_that(".parse_offset handles list input and rejects non-standard input", {

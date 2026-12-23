@@ -413,7 +413,11 @@ get_bibtex <- function(seq) {
 #' @export
 get_bibtex.Sequence <- function(seq) {
   authors <- if (length(seq$author) > 0) {
-    paste(seq$author, collapse = " and ")
+    # Braces keep BibTeX from reading "Honaker, Jr." as "Last, First"
+    comma <- grepl(",", seq$author, fixed = TRUE)
+    paste(ifelse(comma, paste0("{", seq$author, "}"), seq$author),
+      collapse = " and "
+    )
   } else {
     "OEIS Foundation Inc."
   }
@@ -581,31 +585,65 @@ plot.Sequence <- function(x, ...) {
 }
 
 .is_date_token <- function(value) {
-  if (grepl("^\\d{4}$", value)) {
-    return(TRUE)
-  }
-
+  month <- "[A-Za-z]{3,9}\\.?"
   patterns <- c(
-    "^[A-Za-z]{3,9}\\.? \\d{1,2},? \\d{4}$",
-    "^\\d{1,2} [A-Za-z]{3,9}\\.? \\d{4}$",
-    "^\\d{4}-\\d{2}-\\d{2}$"
+    "\\d{4}",
+    paste0(month, " (\\d{1,2} )?\\d{4}"),
+    paste0(month, " \\d{1,2}"),
+    paste0("\\d{1,2} ", month, " \\d{4}"),
+    "\\d{4}-\\d{2}-\\d{2}"
   )
-  any(vapply(patterns, function(p) grepl(p, value), logical(1)))
+  grepl(paste0("^(", paste(patterns, collapse = "|"), ")\\.?$"), value)
 }
 
+# The author field is free text: names, registered ones between underscores,
+# joined by commas or "and", then dates and often a credit ("_N. J. A. Sloane_,
+# Apr 14 2010, based on a communication from _Don Knuth_"). The names are read
+# up to the first text that is neither a name nor a date. If it starts with
+# such a text, all the registered names are returned.
 .parse_authors <- function(author_raw) {
-  tokens <- .split_field_tokens(author_raw)
-  if (is.null(tokens)) {
+  if (!is.character(author_raw)) {
     return(character(0))
   }
 
-  authors <- character(0)
-  for (chunk in tokens) {
-    name <- trimws(gsub("^_+|_+$", "", trimws(chunk)))
-    if (.is_date_token(name)) next
-    if (nzchar(name)) authors <- c(authors, name)
+  text <- paste(author_raw, collapse = ", ")
+  names <- .leading_names(text)
+  if (length(names) == 0) {
+    registered <- regmatches(text, gregexpr("_[^_]+_", text))[[1]]
+    names <- gsub("_", "", registered, fixed = TRUE)
   }
-  authors
+  unique(names)
+}
+
+.leading_names <- function(text) {
+  names <- character(0)
+  for (token in regmatches(text, gregexpr("_[^_]+_|[^_,]+", text))[[1]]) {
+    if (startsWith(token, "_")) {
+      names <- c(names, trimws(gsub("_", "", token, fixed = TRUE)))
+      next
+    }
+    parts <- strsplit(token, "(^|\\s)(and|&)(?=\\s|$)", perl = TRUE)[[1]]
+    for (part in parts) {
+      name <- trimws(sub("\\(.*$", "", part))
+      if (grepl("[[:alnum:]]", name) && !.is_date_token(name)) {
+        if (!.is_plain_name(name)) {
+          return(names)
+        }
+        names <- c(names, name)
+      }
+      if (grepl("(", part, fixed = TRUE)) {
+        return(names)
+      }
+    }
+  }
+  names
+}
+
+# Words in capitals, with particles ("de")
+.is_plain_name <- function(value) {
+  particles <- c("de", "la", "van", "von", "der", "den", "da", "di", "du")
+  words <- strsplit(value, "\\s+")[[1]]
+  all(grepl("^[[:upper:]]", words) | words %in% particles)
 }
 
 .format_links <- function(links) {

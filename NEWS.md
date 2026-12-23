@@ -19,6 +19,9 @@
 * The new field `error` of a `BFile` tells a failed download
   (`"oeis_download_error"`) from a malformed b-file (`"oeis_parse_error"`).
   A malformed b-file now gives a warning too, as documented.
+* `Sequence()$author` and `get_bibtex()` split the authors joined by "and"
+  (A007318) and leave out the credits after them, such as "based on a
+  communication from".
 * The help of `Sequence()` lists its fields, and the README examples show the
   current OEIS output.
 * The GitHub organization is now MathOpenTools: `URL`,

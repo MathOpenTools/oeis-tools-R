@@ -15,20 +15,14 @@
   `vignettes/` uses it; only the lint workflow does, and that installs it
   separately (`extra-packages: any::lintr`).
 
-### Port from OEIS.R (archived 2026-12-12)
+### Port from OEIS.R (done 2026-12-23)
 
-`OEIS.R` (github.com/EnriquePH/OEIS.R, 0.2.0) is superseded by this package.
-It read the old internal format; port its features that `oeis.tools` still
-lacks, using the JSON API:
+`OEIS.R` (github.com/EnriquePH/OEIS.R, 0.2.0, archived) is superseded by this
+package. Ported, the same as in the Python package: `oeis_search()`,
+`oeis_total_sequences()`, the field `ext`, `get_adjacent_ids()`,
+`get_context_ids()` and `as.data.frame()`.
 
-- Search: done with `oeis_search()`, the same as in the Python package.
-- Size of the database: `OEIS_total_sequences()`.
-- `Sequence` fields not kept yet: extensions (`OEIS_extensions()`, JSON
-  `ext`), former A-number (`OEIS_formerly()`) and status (`OEIS_status()`).
-- Cross-reference helpers on the `xref` lines: «Cf.» lists (`OEIS_cf()`),
-  adjacent sequences (`OEIS_seqs_adjacent()`) and «Sequence in context»
-  (`OEIS_seqs_in_context()`); today only `get_xref_ids()` exists.
-- A one-row data frame of a sequence's fields (`OEIS_df()`).
-
-Not ported: `OEIS_xml()`, `OEIS_internal_format()` (old page format) and
+Not ported: `OEIS_status()` (not in the JSON API), `OEIS_cf()` (the same as
+`get_xref_ids()`), `OEIS_formerly()` (already in `m_id` and `n_id`),
+`OEIS_xml()`, `OEIS_internal_format()` (old page format) and
 `OEIS_mathematica()` (already in `Sequence$mathematica`).

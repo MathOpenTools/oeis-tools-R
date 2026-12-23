@@ -250,3 +250,25 @@ extract_oeis_ids <- function(text) {
   matches <- regmatches(text, gregexpr("A\\d{6}", text))
   unique(unlist(matches))
 }
+
+#' Get the number of sequences in the OEIS
+#'
+#' Reads it from the home page of the OEIS.
+#'
+#' @param timeout Numeric timeout in seconds for the request
+#'
+#' @return Integer. It is an error if the page cannot be downloaded or does
+#'   not say the number of sequences.
+#'
+#' @examplesIf oeis_available()
+#' oeis_total_sequences()
+#'
+#' @export
+oeis_total_sequences <- function(timeout = 10) {
+  page <- .oeis_get_text(OEIS_URL, timeout = timeout)
+  found <- regmatches(page, regexpr("Contains [0-9]+ sequences", page))
+  if (length(found) == 0) {
+    stop("The OEIS home page has no number of sequences")
+  }
+  as.integer(gsub("[^0-9]", "", found))
+}

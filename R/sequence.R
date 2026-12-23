@@ -22,7 +22,8 @@
 #' - `data`: terms of the entry, as a `gmp::bigz` vector; `data_raw`, the
 #'   same as text.
 #' - `comment`, `reference`, `references`, `formula`, `example`, `maple`,
-#'   `mathematica`, `program`, `xref`: text, with one item per line.
+#'   `mathematica`, `program`, `xref`, `ext` (extensions, such as credits for
+#'   new terms or corrections): text, with one item per line.
 #' - `link`: links in Markdown.
 #' - `time`, `created`: dates of the last change and of creation, or `NULL`.
 #' - `bfile`: the [BFile()] of the sequence.
@@ -71,6 +72,7 @@ Sequence <- function(oeis_id) {
   seq$mathematica <- .join_field(seq_data$mathematica)
   seq$program <- .join_field(seq_data$program)
   seq$xref <- .join_field(seq_data$xref)
+  seq$ext <- .join_field(seq_data$ext)
   seq$keyword <- .parse_keywords(seq_data$keyword)
   seq$offset <- .parse_offset(seq_data$offset)
   seq$author <- .parse_authors(seq_data$author)
@@ -86,8 +88,11 @@ Sequence <- function(oeis_id) {
   } else {
     character(0)
   }
-  seq$m_id <- if (length(id_parts) >= 1) id_parts[1] else NULL
-  seq$n_id <- if (length(id_parts) >= 2) id_parts[2] else NULL
+  # Either number can be missing
+  m_id <- id_parts[startsWith(id_parts, "M")]
+  n_id <- id_parts[startsWith(id_parts, "N")]
+  seq$m_id <- if (length(m_id) > 0) m_id[1] else NULL
+  seq$n_id <- if (length(n_id) > 0) n_id[1] else NULL
 
   seq$time <- .parse_oeis_datetime(seq_data$time)
   seq$created <- .parse_oeis_datetime(seq_data$created)
@@ -165,6 +170,113 @@ get_xref_ids <- function(seq) {
 #' @export
 get_xref_ids.Sequence <- function(seq) {
   extract_oeis_ids(seq$xref)
+}
+
+#' Get the IDs with the nearest A-numbers
+#'
+#' The IDs are computed from the A-number, without a request.
+#'
+#' @param seq A Sequence object
+#' @param n Number of IDs before the sequence, and of IDs after it
+#'
+#' @return Character vector of OEIS IDs in increasing order, without the
+#'   sequence itself. None is lower than A000001; the last ones may not exist
+#'   yet.
+#'
+#' @examplesIf oeis_available()
+#' fib <- Sequence("A000045")
+#' get_adjacent_ids(fib)
+#'
+#' @export
+get_adjacent_ids <- function(seq, n = 3) {
+  UseMethod("get_adjacent_ids")
+}
+
+#' @export
+get_adjacent_ids.Sequence <- function(seq, n = 3) {
+  if (!.is_whole_number(n) || n < 0) {
+    stop("`n` must be a non-negative integer")
+  }
+  number <- as.integer(substring(seq$id, 2))
+  near <- setdiff(max(1, number - n):(number + n), number)
+  sprintf("A%06d", as.integer(near))
+}
+
+#' Get the IDs that the OEIS lists as "Sequence in context"
+#'
+#' They are the nearest sequences in lexicographic order of their terms,
+#' usually three before and three after. Each call downloads the web page of
+#' the sequence, as the JSON API lacks them.
+#'
+#' @param seq A Sequence object
+#' @param timeout Numeric timeout in seconds for the request
+#'
+#' @return Character vector of OEIS IDs in the order of the page, without the
+#'   sequence itself. It is an error if the page cannot be downloaded or does
+#'   not have the expected line.
+#'
+#' @examplesIf oeis_available()
+#' fib <- Sequence("A000045")
+#' get_context_ids(fib)
+#'
+#' @export
+get_context_ids <- function(seq, timeout = 10) {
+  UseMethod("get_context_ids")
+}
+
+#' @export
+get_context_ids.Sequence <- function(seq, timeout = 10) {
+  page <- .oeis_get_text(oeis_url(seq$id), timeout = timeout)
+  line <- regmatches(
+    page, regexpr("Sequence in context:.*?</div>", page, perl = TRUE)
+  )
+  # The titles of the links can have other IDs: read only the links
+  links <- unlist(regmatches(line, gregexpr('href="/A[0-9]{6,}"', line)))
+  if (length(links) == 0) {
+    stop("The page of ", seq$id, " has no 'Sequence in context' line")
+  }
+  gsub('href="/|"', "", links)
+}
+
+#' Turn a sequence into a data frame
+#'
+#' The main fields of the sequence, in one row. To make a table of several
+#' sequences, such as the results of [oeis_search()], bind their rows:
+#' `do.call(rbind, lapply(results, as.data.frame))`.
+#'
+#' @param x A Sequence object
+#' @param ... Not used
+#'
+#' @return A data frame with one row and the columns `id`, `name`, `data`,
+#'   `offset`, `keyword`, `author`, `ext`, `m_id`, `n_id`, `references`,
+#'   `revision`, `created` and `time`. The dates are `POSIXct` and the other
+#'   columns are text; `data`, `offset`, `keyword` and `author` have their
+#'   values separated by commas. The numbers and dates that the entry lacks
+#'   are `NA`.
+#'
+#' @examplesIf oeis_available()
+#' fib <- Sequence("A000045")
+#' as.data.frame(fib)[c("id", "keyword", "created")]
+#'
+#' @export
+as.data.frame.Sequence <- function(x, ...) {
+  no_date <- as.POSIXct(NA_character_, tz = "UTC")
+  data.frame(
+    id = x$id,
+    name = x$name,
+    data = x$data_raw,
+    offset = paste(x$offset, collapse = ","),
+    keyword = paste(x$keyword, collapse = ","),
+    author = paste(x$author, collapse = ", "),
+    ext = x$ext,
+    m_id = x$m_id %||% NA_character_,
+    n_id = x$n_id %||% NA_character_,
+    references = as.character(x$references),
+    revision = as.character(x$revision),
+    created = x$created %||% no_date,
+    time = x$time %||% no_date,
+    stringsAsFactors = FALSE
+  )
 }
 
 #' Download the OEIS graph image as PNG bytes

@@ -111,6 +111,12 @@ called.
 get_xref_ids(fib)
 # [1] "A001622" "A039834" "A001519" ...
 
+get_adjacent_ids(fib)  # nearest A-numbers
+# [1] "A000042" "A000043" "A000044" "A000046" "A000047" "A000048"
+
+get_context_ids(fib)   # "Sequence in context" of its web page
+# [1] "A039834" "A236191" "A333378" "A324969" "A020695" "A212804"
+
 oeis_keyword_description("core")
 # [1] "A fundamental sequence."
 ```
@@ -151,13 +157,15 @@ cat(get_bibtex(fib))
 | `make_triangle`, `make_lookup_diagonal` | — | Arrange your own terms in rows, or select a diagonal |
 | `create_bfile(oeis_id, data, offset, output_path)` | — | Write a b-file to disk |
 | `oeis_available(timeout)` | — | Check whether the OEIS can be reached |
+| `oeis_total_sequences(timeout)` | — | Number of sequences in the OEIS |
 | `check_id(oeis_id)` | — | Validate an OEIS id (`^A\d{6}$`) |
 | `oeis_url(oeis_id, fmt)` | — | Build an OEIS URL (`json`, `text`, `bfile`, `graph`) |
 | `oeis_bfile(oeis_id)` | — | Build a b-file filename |
 | `oeis_keyword_description(tag)` | — | Look up an OEIS keyword tag description |
 | `extract_oeis_ids(text)` | — | Extract `A\d{6}` ids from text |
 | `get_bfile_data`, `get_bfile_indices`, `get_filename`, `get_url` | `BFile` | Accessors |
-| `get_bfile_info`, `get_xref_ids`, `get_data_values`, `get_keyword_description`, `get_graph_png`, `get_graph_image`, `get_bibtex` | `Sequence` | Derived metadata |
+| `get_bfile_info`, `get_xref_ids`, `get_adjacent_ids`, `get_context_ids`, `get_data_values`, `get_keyword_description`, `get_graph_png`, `get_graph_image`, `get_bibtex` | `Sequence` | Derived metadata |
+| `as.data.frame(x)` | `Sequence` | Main fields in one row |
 | `plot_data(x, ...)` | `BFile` | ggplot2 line/scatter plot |
 | `plot(x, ...)` | `Sequence` | Delegates to `plot_data` on the embedded `BFile` |
 

@@ -65,6 +65,23 @@ If the b-file cannot be read, there is a warning, the object holds no data, and
 its field `error` says why. `oeis_available()` tells beforehand whether the
 OEIS answers.
 
+## Related sequences and tables
+
+A `Sequence` gives the IDs of other sequences related to it, and
+`as.data.frame()` puts its main fields in one row:
+
+```{r related-example, eval = FALSE}
+get_xref_ids(fib)     # cited in its cross-references
+get_adjacent_ids(fib) # nearest A-numbers
+get_context_ids(fib)  # nearest in lexicographic order of their terms
+
+# One row per search result
+core <- oeis_search("keyword:core fibonacci", limit = 5)
+do.call(rbind, lapply(core, as.data.frame))
+```
+
+Only `get_context_ids()` needs a request, to the web page of the sequence.
+
 ## Reading triangles
 
 Many sequences are triangles read by rows. `get_triangle()` arranges the terms

@@ -17,7 +17,8 @@ An object of class "Sequence", with these fields:
 \item \code{data}: terms of the entry, as a \code{gmp::bigz} vector; \code{data_raw}, the
 same as text.
 \item \code{comment}, \code{reference}, \code{references}, \code{formula}, \code{example}, \code{maple},
-\code{mathematica}, \code{program}, \code{xref}: text, with one item per line.
+\code{mathematica}, \code{program}, \code{xref}, \code{ext} (extensions, such as credits for
+new terms or corrections): text, with one item per line.
 \item \code{link}: links in Markdown.
 \item \code{time}, \code{created}: dates of the last change and of creation, or \code{NULL}.
 \item \code{bfile}: the \code{\link[=BFile]{BFile()}} of the sequence.

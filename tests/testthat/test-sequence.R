@@ -410,3 +410,93 @@ test_that("plot.Sequence uses the b-file, else $data", {
   p2 <- plot(seq, show = FALSE, return_plot = TRUE)
   expect_equal(length(p2$layers[[1]]$data$y), 6)
 })
+
+# A sequence from a minimal record with other fields, without a request.
+.fake_sequence <- function(id = "A000045", ...) {
+  .new_sequence(id, list(name = "Fibonacci", data = "0,1,1", ...))
+}
+
+test_that("ext joins the extensions", {
+  seq <- .fake_sequence(ext = list("More terms", "Typo fixed"))
+  expect_equal(seq$ext, "More terms\nTypo fixed")
+  expect_equal(.fake_sequence()$ext, "")
+})
+
+test_that("either of the old M and N numbers can be missing", {
+  none <- .fake_sequence()
+  expect_null(none$m_id)
+  expect_null(none$n_id)
+  only_m <- .new_sequence("A004001", list(id = "M0276"))
+  expect_equal(only_m$m_id, "M0276")
+  expect_null(only_m$n_id)
+  only_n <- .new_sequence("A213385", list(id = "N0320"))
+  expect_null(only_n$m_id)
+  expect_equal(only_n$n_id, "N0320")
+})
+
+test_that("get_adjacent_ids gives the nearest A-numbers", {
+  seq <- .fake_sequence()
+  expect_equal(get_adjacent_ids(seq, 1), c("A000044", "A000046"))
+  expect_equal(get_adjacent_ids(seq)[c(1, 6)], c("A000042", "A000048"))
+  expect_equal(get_adjacent_ids(seq, 0), character())
+  expect_equal(
+    get_adjacent_ids(.fake_sequence("A000002"), 2),
+    c("A000001", "A000003", "A000004")
+  )
+  expect_equal(get_adjacent_ids(.fake_sequence("A100000"), 1)[2], "A100001")
+  expect_error(get_adjacent_ids(seq, -1), "non-negative")
+  expect_error(get_adjacent_ids(seq, 1.5), "integer")
+})
+
+test_that("get_context_ids ignores titles and other lines", {
+  testthat::local_mocked_bindings(
+    .oeis_get_text = function(url, timeout = 10) {
+      expect_equal(url, "https://oeis.org/A000045")
+      expect_equal(timeout, 3)
+      paste0(
+        '<div class=sectline>Cf. <a href="/A000032">A000032</a>.</div>\n',
+        "<div class=sectline>Sequence in context: ",
+        '<a href="/A039834" title="See A000045.">A039834</a> * ',
+        '<a href="/A324969" title="Unlabeled">A324969</a></div>\n',
+        "<div class=sectline>Adjacent sequences: ",
+        '<a href="/A000044">A000044</a></div>'
+      )
+    }
+  )
+  ids <- get_context_ids(.fake_sequence(), timeout = 3)
+  expect_equal(ids, c("A039834", "A324969"))
+})
+
+test_that("get_context_ids fails if the page lacks the line", {
+  testthat::local_mocked_bindings(
+    .oeis_get_text = function(url, timeout = 10) "<html>Other</html>"
+  )
+  expect_error(get_context_ids(.fake_sequence()), "A000045 has no")
+})
+
+test_that("as.data.frame gives one row with the main fields", {
+  seq <- .fake_sequence(
+    id = "A000045", keyword = "nonn,core", offset = "0,4",
+    author = "_Ann A_, _Bob B_", references = 6214L, revision = 2660L,
+    created = "1991-04-30T03:00:00-04:00"
+  )
+  df <- as.data.frame(seq)
+  expect_equal(dim(df), c(1, 13))
+  expect_named(df, c(
+    "id", "name", "data", "offset", "keyword", "author", "ext", "m_id",
+    "n_id", "references", "revision", "created", "time"
+  ))
+  expect_equal(df$data, "0,1,1")
+  expect_equal(df$offset, "0,4")
+  expect_equal(df$keyword, "nonn,core")
+  expect_equal(df$author, "Ann A, Bob B")
+  expect_equal(df$references, "6214")
+  expect_equal(df$m_id, NA_character_)
+  expect_equal(df$created, seq$created)
+  expect_true(is.na(df$time))
+
+  # An entry without optional fields can be bound to the others
+  both <- rbind(df, as.data.frame(.fake_sequence("A000046")))
+  expect_equal(both$id, c("A000045", "A000046"))
+  expect_s3_class(both$created, "POSIXct")
+})

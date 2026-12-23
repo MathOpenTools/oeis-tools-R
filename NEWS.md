@@ -8,6 +8,12 @@
   package. Sixteen triangles are registered (`TRIANGLE_LAYOUTS`); any other
   one can be described with `TriangleLayout()`. The terms are downloaded once
   per session, until `clear_triangle_cache()` is called.
+* `Sequence()` keeps the extensions of the entry in `ext`. New
+  `get_adjacent_ids()` and `get_context_ids()` give the nearest sequences by
+  A-number and by terms, and `as.data.frame()` turns a sequence into one row.
+* New `oeis_total_sequences()` returns the number of sequences in the OEIS.
+* `Sequence()$n_id` is right when the entry has an N-number but no M-number,
+  such as A213385; it was stored in `m_id`.
 * `Sequence()` downloads the b-file the first time it is used, not when the
   object is created: one request less when only the metadata is needed.
 * The new field `error` of a `BFile` tells a failed download

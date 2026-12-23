@@ -134,3 +134,21 @@ test_that("oeis_available is FALSE on network or HTTP errors", {
   })
   expect_false(oeis_available())
 })
+
+test_that("oeis_total_sequences reads the home page", {
+  testthat::local_mocked_bindings(
+    .oeis_get_text = function(url, timeout = 10) {
+      expect_equal(url, "https://oeis.org")
+      expect_equal(timeout, 2)
+      "Last modified today.  Contains 403089 sequences."
+    }
+  )
+  expect_identical(oeis_total_sequences(timeout = 2), 403089L)
+})
+
+test_that("oeis_total_sequences fails if the page lacks the number", {
+  testthat::local_mocked_bindings(
+    .oeis_get_text = function(url, timeout = 10) "Other"
+  )
+  expect_error(oeis_total_sequences(), "number of sequences")
+})

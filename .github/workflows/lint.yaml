@@ -21,13 +21,20 @@ jobs:
         with:
           use-public-rspm: true
 
+      # The package is installed so that lintr knows its functions.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::lintr
+          extra-packages: any::lintr, local::.
 
+      # Without LINTR_ERROR_ON_LINT the warnings would not fail the job.
+      # testthat is loaded so that lintr knows its functions too.
       - name: Lint
-        run: lintr::lint_package()
+        run: |
+          library(testthat)
+          lintr::lint_package()
         shell: Rscript {0}
+        env:
+          LINTR_ERROR_ON_LINT: true
 
       # REUSE 3.3: every file has its licence and copyright.
       - name: Check REUSE compliance

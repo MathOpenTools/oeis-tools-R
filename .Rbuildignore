@@ -22,3 +22,5 @@
 ^pdf$
 ^LICENSES$
 ^REUSE\.toml$
+^Makefile$
+^project\.mk$
